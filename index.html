@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <title>WA Web Desktop</title>
-  <link rel="manifest" href="/manifest.json" />
+  <link rel="manifest" href="./manifest.json" />
   <style>
     :root {
       --bg-dark: #111b21;
@@ -262,7 +262,7 @@
     // 1. Register Service Worker for Android PWA Installability
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
-        navigator.serviceWorker.register('/sw.js').catch((err) => {
+        navigator.serviceWorker.register('./sw.js')
           console.warn('ServiceWorker registration failed:', err);
         });
       });
