@@ -2,22 +2,18 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#00a884" />
   <meta name="mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>WA Web Desktop</title>
+  <title>WA Desktop</title>
   <link rel="manifest" href="./manifest.json" />
   <style>
     :root {
       --bg-dark: #111b21;
       --panel-dark: #202c33;
       --accent: #00a884;
-      --accent-hover: #029071;
       --text-primary: #e9edef;
       --text-secondary: #8696a0;
-      --desktop-target-width: 1024; /* Target desktop layout width in px */
     }
 
     * {
@@ -32,23 +28,20 @@
       background-color: var(--bg-dark);
       color: var(--text-primary);
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      overflow: hidden;
     }
 
-    /* Top Control Bar (Compact for vertical screens) */
     .app-toolbar {
-      height: 44px;
+      height: 48px;
       background: var(--panel-dark);
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 0 12px;
+      padding: 0 14px;
       border-bottom: 1px solid #2a3942;
-      z-index: 100;
     }
 
     .app-title {
-      font-size: 14px;
+      font-size: 15px;
       font-weight: 600;
       display: flex;
       align-items: center;
@@ -62,79 +55,23 @@
       background: var(--accent);
     }
 
-    .toolbar-controls {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    button {
-      background: #2a3942;
-      color: var(--text-primary);
-      border: none;
-      border-radius: 6px;
-      padding: 6px 10px;
-      font-size: 12px;
-      font-weight: 500;
-      cursor: pointer;
-      transition: background 0.15s ease;
-    }
-
-    button:active {
-      transform: scale(0.97);
-    }
-
-    button.primary {
+    #installBtn {
+      display: none;
       background: var(--accent);
       color: #111b21;
-      font-weight: 600;
-    }
-
-    button.primary:hover {
-      background: var(--accent-hover);
-    }
-
-    /* Install Prompt Banner */
-    #installBanner {
-      display: none;
-      background: #0b3d32;
-      border-bottom: 1px solid var(--accent);
-      padding: 10px 14px;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      font-size: 13px;
-    }
-
-    #installBanner.visible {
-      display: flex;
-    }
-
-    /* Main Viewport Container */
-    .viewport-wrapper {
-      position: relative;
-      width: 100%;
-      height: calc(100% - 44px);
-      overflow: hidden;
-      background: var(--bg-dark);
-    }
-
-    /* Scaled Desktop Frame Container */
-    #desktopScaler {
-      transform-origin: top left;
-      width: 1024px;
-      height: 100%;
       border: none;
-      display: none;
+      border-radius: 6px;
+      padding: 6px 12px;
+      font-size: 12px;
+      font-weight: 700;
     }
 
-    #desktopScaler.active {
-      display: block;
+    #installBtn.visible {
+      display: inline-block;
     }
 
-    /* Fallback / Direct Launch Card when X-Frame-Options blocks direct embedding */
-    .launcher-card {
-      height: 100%;
+    .launcher {
+      min-height: calc(100% - 48px);
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -143,10 +80,6 @@
       padding: 24px;
       max-width: 420px;
       margin: 0 auto;
-    }
-
-    .launcher-card.hidden {
-      display: none;
     }
 
     .launcher-icon {
@@ -162,207 +95,102 @@
       font-size: 28px;
     }
 
-    .launcher-card h1 {
+    h1 {
       font-size: 20px;
       margin-bottom: 10px;
     }
 
-    .launcher-card p {
-      font-size: 13.5px;
+    p {
+      font-size: 14px;
       line-height: 1.5;
       color: var(--text-secondary);
       margin-bottom: 22px;
     }
 
-    .action-stack {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
+    .open-btn {
+      display: block;
       width: 100%;
+      padding: 14px 16px;
+      background: var(--accent);
+      color: #111b21;
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 15px;
+      border-radius: 8px;
+      border: none;
     }
 
-    .action-stack button {
-      padding: 12px 16px;
-      font-size: 14px;
-      width: 100%;
-    }
-
-    .hint-box {
-      margin-top: 20px;
+    .note {
+      margin-top: 18px;
       padding: 12px;
       background: var(--panel-dark);
       border-radius: 8px;
-      font-size: 12px;
+      font-size: 12.5px;
       color: var(--text-secondary);
       text-align: left;
       line-height: 1.45;
     }
 
-    .hint-box strong {
+    .note strong {
       color: var(--text-primary);
     }
   </style>
 </head>
 <body>
-
-  <!-- Install App Prompt Banner -->
-  <div id="installBanner">
-    <span>Install <strong>WA Desktop</strong> to your Android home screen</span>
-    <button id="installBtn" class="primary">Install App</button>
-  </div>
-
-  <!-- Compact Top Navigation Bar -->
   <header class="app-toolbar">
     <div class="app-title">
       <span class="status-dot"></span>
       <span>WA Desktop</span>
     </div>
-    <div class="toolbar-controls" id="zoomControls" style="display: none;">
-      <button id="zoomOutBtn" title="Zoom Out">−</button>
-      <span id="zoomLabel" style="font-size: 11px; min-width: 34px; text-align: center;">Auto</span>
-      <button id="zoomInBtn" title="Zoom In">+</button>
-      <button id="exitFrameBtn">Menu</button>
-    </div>
+    <button id="installBtn" type="button">Install App</button>
   </header>
 
-  <!-- Main Workspace -->
-  <main class="viewport-wrapper" id="viewportWrapper">
-    <!-- Launcher View (Handles X-Frame-Options gracefully) -->
-    <section class="launcher-card" id="launcherCard">
-      <div class="launcher-icon">💬</div>
-      <h1>WhatsApp Web Desktop</h1>
-      <p>
-        WhatsApp blocks direct <code>&lt;iframe&gt;</code> embedding via <code>X-Frame-Options: DENY</code>.
-        Choose how you want to run the desktop interface on your vertical screen:
-      </p>
+  <main class="launcher">
+    <div class="launcher-icon">💬</div>
+    <h1>WhatsApp Web Desktop</h1>
+    <p>
+      WhatsApp blocks embedded frames on static hosts like GitHub Pages. Tap below to open WhatsApp Web directly.
+    </p>
 
-      <div class="action-stack">
-        <button id="launchPopupBtn" class="primary">
-          Open Standalone Desktop Window
-        </button>
-        <button id="launchProxyBtn">
-          Load Inside Scaled Viewport (Requires Proxy)
-        </button>
-      </div>
+    <a id="openWaLink" class="open-btn" href="https://web.whatsapp.com" target="_blank" rel="noopener noreferrer">
+      Open Standalone Desktop Window
+    </a>
 
-      <div class="hint-box">
-        <strong>Android Tip:</strong> After tapping <em>Open Standalone Desktop Window</em>, tap Chrome's <strong>⋮ menu</strong> and check <strong>"Desktop site"</strong> once. Chrome remembers this setting per domain for all future launches.
-      </div>
-    </section>
-
-    <!-- Dynamically Scaled Desktop Frame (Connects to local/cloud header-stripping proxy) -->
-    <iframe
-      id="desktopScaler"
-      title="WhatsApp Web Desktop Viewport"
-      allow="camera; microphone; clipboard-read; clipboard-write; notifications"
-    ></iframe>
+    <div class="note">
+      <strong>Tip for Desktop Layout on Android:</strong> Once WhatsApp Web opens, tap the browser menu (<strong>⋮</strong>) and enable <strong>Desktop site</strong>.
+    </div>
   </main>
 
   <script>
-    // 1. Register Service Worker for Android PWA Installability
     if ('serviceWorker' in navigator) {
-      window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js')
-          console.warn('ServiceWorker registration failed:', err);
+      window.addEventListener('load', function () {
+        navigator.serviceWorker.register('./sw.js').catch(function (err) {
+          console.error('SW failed:', err);
         });
       });
     }
 
-    // 2. Capture & Trigger Android Chrome "Install App" Prompt
-    let deferredPrompt = null;
-    const installBanner = document.getElementById('installBanner');
-    const installBtn = document.getElementById('installBtn');
+    var deferredPrompt = null;
+    var installBtn = document.getElementById('installBtn');
 
-    window.addEventListener('beforeinstallprompt', (e) => {
+    window.addEventListener('beforeinstallprompt', function (e) {
       e.preventDefault();
       deferredPrompt = e;
-      installBanner.classList.add('visible');
+      installBtn.classList.add('visible');
     });
 
-    installBtn.addEventListener('click', async () => {
+    installBtn.addEventListener('click', function () {
       if (!deferredPrompt) return;
       deferredPrompt.prompt();
-      const { outcome } = await deferredPrompt.userChoice;
-      if (outcome === 'accepted') {
-        installBanner.classList.remove('visible');
-      }
+      deferredPrompt.userChoice.finally(function () {
+        deferredPrompt = null;
+        installBtn.classList.remove('visible');
+      });
+    });
+
+    window.addEventListener('appinstalled', function () {
       deferredPrompt = null;
-    });
-
-    window.addEventListener('appinstalled', () => {
-      installBanner.classList.remove('visible');
-      deferredPrompt = null;
-    });
-
-    // 3. Vertical Screen Viewport Scaler (Fits 1024px Desktop UI into narrow phone screens)
-    const DESKTOP_WIDTH = 1024;
-    const wrapper = document.getElementById('viewportWrapper');
-    const iframe = document.getElementById('desktopScaler');
-    const launcherCard = document.getElementById('launcherCard');
-    const zoomControls = document.getElementById('zoomControls');
-    const zoomLabel = document.getElementById('zoomLabel');
-
-    let manualScaleOffset = 0;
-
-    function applyVerticalScale() {
-      const screenWidth = wrapper.clientWidth;
-      const screenHeight = wrapper.clientHeight;
-
-      // Calculate exact ratio to fit 1024px desktop layout into narrow portrait screen
-      const baseScale = Math.min(screenWidth / DESKTOP_WIDTH, 1);
-      const finalScale = Math.max(0.35, Math.min(1.2, baseScale + manualScaleOffset));
-
-      iframe.style.width = `${DESKTOP_WIDTH}px`;
-      iframe.style.height = `${Math.ceil(screenHeight / finalScale)}px`;
-      iframe.style.transform = `scale(${finalScale})`;
-      zoomLabel.textContent = `${Math.round(finalScale * 100)}%`;
-    }
-
-    window.addEventListener('resize', applyVerticalScale);
-
-    document.getElementById('zoomInBtn').addEventListener('click', () => {
-      manualScaleOffset = Math.min(0.4, manualScaleOffset + 0.05);
-      applyVerticalScale();
-    });
-
-    document.getElementById('zoomOutBtn').addEventListener('click', () => {
-      manualScaleOffset = Math.max(-0.25, manualScaleOffset - 0.05);
-      applyVerticalScale();
-    });
-
-    // 4. Launch Mode A: Direct Standalone Window (Bypasses X-Frame-Options natively)
-    document.getElementById('launchPopupBtn').addEventListener('click', () => {
-      const popupFeatures = [
-        'popup=yes',
-        'width=1024',
-        'height=800',
-        'menubar=no',
-        'toolbar=no',
-        'location=no',
-        'status=no'
-      ].join(',');
-
-      const win = window.open('https://web.whatsapp.com', 'WADesktopStandalone', popupFeatures);
-      if (!win) {
-        // Fallback if popup blocker triggers
-        window.location.href = 'https://web.whatsapp.com';
-      }
-    });
-
-    // 5. Launch Mode B: Embedded Scaled Proxy Mode (Strips X-Frame-Options via server.js)
-    document.getElementById('launchProxyBtn').addEventListener('click', () => {
-      launcherCard.classList.add('hidden');
-      iframe.classList.add('active');
-      zoomControls.style.display = 'flex';
-      iframe.src = '/wa-proxy/';
-      applyVerticalScale();
-    });
-
-    document.getElementById('exitFrameBtn').addEventListener('click', () => {
-      iframe.classList.remove('active');
-      iframe.src = 'about:blank';
-      zoomControls.style.display = 'none';
-      launcherCard.classList.remove('hidden');
+      installBtn.classList.remove('visible');
     });
   </script>
 </body>
