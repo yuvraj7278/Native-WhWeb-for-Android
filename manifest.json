@@ -1,9 +1,9 @@
 {
   "name": "WA Web Desktop",
   "short_name": "WA Desktop",
-  "description": "Standalone Desktop WhatsApp Web wrapper optimized for vertical Android screens.",
-  "start_url": "/index.html",
-  "scope": "/",
+  "description": "Standalone Desktop WhatsApp Web launcher for Android.",
+  "start_url": "./index.html",
+  "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
   "background_color": "#111b21",
