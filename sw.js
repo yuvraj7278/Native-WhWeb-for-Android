@@ -1,8 +1,8 @@
 const CACHE_NAME = 'wa-desktop-shell-v1';
 const SHELL_ASSETS = [
-  '/',
-  '/index.html',
-  '/manifest.json'
+  './',
+  './index.html',
+  './manifest.json'
 ];
 
 self.addEventListener('install', (event) => {
@@ -24,8 +24,7 @@ self.addEventListener('activate', (event) => {
 });
 
 self.addEventListener('fetch', (event) => {
-  // Only cache same-origin PWA shell assets; bypass proxy/external traffic
-  if (new URL(event.request.url).origin === location.origin && !event.request.url.includes('/wa-proxy')) {
+  if (new URL(event.request.url).origin === location.origin) {
     event.respondWith(
       caches.match(event.request).then((cached) => cached || fetch(event.request))
     );
